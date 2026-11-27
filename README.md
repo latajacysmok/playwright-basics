@@ -82,7 +82,7 @@ Clone the repository:
 
 
 ```bash
-git clone <repository-url>
+git clone <https://github.com/latajacysmok/playwright-basics>
 cd playwright-basics
 ```
 
