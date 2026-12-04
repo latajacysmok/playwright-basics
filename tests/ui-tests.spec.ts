@@ -1,11 +1,6 @@
-import { test, expect, type Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './fixtures/test-fixtures';
 
-async function login(page: Page, username: string, password: string) {
-  //Fill in the username and password fields and click the login button
-  await page.getByLabel('Username').fill(username);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Login' }).click();
-}
 
 type LoginType = {
   username: string,
@@ -80,46 +75,48 @@ test.describe('Authentication tests', () => {
       await page.goto('https://the-internet.herokuapp.com/login');
     });
 
+
     loginTestCases.forEach((testCase) => {
-      test(`login test: ${testCase.scenario}`, async ({ page }) => {
-      await login(page, testCase.username, testCase.password);
+      test(`login test: ${testCase.scenario}`, async ({ loginPage, page }) => {
+      await loginPage.login(testCase.username, testCase.password);
       await expect(page.locator('#flash'))
           .toContainText(testCase.expectedMessage);
       await expect(page).toHaveURL(testCase.expectedUrl);
       });
   });
 
-    test('user can log in and log out successfully @smoke', async ({ page }) => {
+    test('user can log in and log out successfully @smoke', async ({ page, loginPage, securePage }) => {
 
       await expect(
         page.getByRole('heading', { name: 'Login Page' })
       ).toBeVisible();
 
       // Fill in the username and password fields and click the login button.
-      await login(page, 'tomsmith', 'SuperSecretPassword!');
+      await loginPage.login('tomsmith', 'SuperSecretPassword!');
 
       // Verify that the URL is correct.
       await expect(page).toHaveURL(/\/secure$/);
 
       // Verify that the page has a heading with the name of Secure Area.
       await expect(
-        page.getByRole('heading', { name: 'Secure Area' , exact: true})
+        securePage.secureAreaHeading
       ).toBeVisible();
 
       // Verify that the flash message is visible on the page.
       await expect(
-        page.locator('#flash')
+        securePage.flashMessage
       ).toBeVisible();
+
 
       // Verify that the logout link is visible on the page.
       await expect(
-        page.getByRole('link', { name: 'Logout' })
+        securePage.logoutLink
       ).toBeVisible();
 
       // Click the logout button and verify that the page has a heading with the name of Login Page.
-      await page.getByRole('link', { name: 'Logout' }).click();
+      await securePage.logout();
       await expect(
-        page.getByRole('heading', { name: 'Login Page' })
+        loginPage.loginPageHeading
       ).toBeVisible();
 
     });
