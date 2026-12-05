@@ -94,6 +94,7 @@ test.describe('Authentication tests', () => {
       // Fill in the username and password fields and click the login button.
       await loginPage.login('tomsmith', 'SuperSecretPassword!');
 
+
       // Verify that the URL is correct.
       await expect(page).toHaveURL(/\/secure$/);
 
@@ -122,7 +123,15 @@ test.describe('Authentication tests', () => {
     });
   });
 
-  test('user cannot access secure area without logging in', async ({ page }) => {
+  test.describe('Unauthenticated tests', () => {
+    test.use({
+      storageState: {
+      cookies: [],
+      origins: [],
+      },
+    });
+
+    test('user cannot access secure area without logging in', async ({ page }) => {
     //try to go secure page without login and verify that the user is redirected to the login page
     await page.goto('https://the-internet.herokuapp.com/secure');
     // Verify that the user is redirected to the login page.
@@ -132,5 +141,6 @@ test.describe('Authentication tests', () => {
       page.getByRole('heading', { name: 'Login Page'})
     ).toBeVisible()
   });
+});
 
 });
